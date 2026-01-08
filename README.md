@@ -41,7 +41,7 @@ The application is built using **Flask** and runs locally with a **Python 3.10 C
 
 ## 📁 Project Structure
 
-D:\mo
+Major_Project
 │── app.py
 │── .env
 │── venv\ # Conda environment
