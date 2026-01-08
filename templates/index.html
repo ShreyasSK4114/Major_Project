@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background -->
+    <div class="pixel-bg"></div>
+
+    <!-- Dragon Game (appears during processing) -->
+    <div class="dino-runner">
+        <div class="game-ground"></div>
+        <div class="dino">🐉</div>
+        <div class="cactus cactus-1">🌵</div>
+        <div class="cactus cactus-2">🌵</div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Logo -->
+            <div class="logo">
+                <div class="logo-icon">
+                    <span class="pac-man">ᗧ</span>
+                </div>
+                <div class="logo-text">AI ARCADE</div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="nav-menu">
+                <button class="nav-btn active" id="audioNavBtn">
+                    <span class="nav-icon">🎙️</span>
+                    <span class="nav-label">AUDIO</span>
+                    <span class="nav-indicator"></span>
+                </button>
+
+                <button class="nav-btn" id="pdfNavBtn">
+                    <span class="nav-icon">📄</span>
+                    <span class="nav-label">PDF</span>
+                    <span class="nav-indicator"></span>
+                </button>
+            </nav>
+
+            <!-- Power-ups -->
+            <div class="power-ups">
+                <span class="power-item">⭐</span>
+                <span class="power-item">🍄</span>
+                <span class="power-item">💎</span>
+            </div>
+
+            <!-- Status Panel -->
+            <div class="status-panel">
+                <div class="status-row">
+                    <div class="status-item">
+                        <span class="status-label">MODE</span>
+                        <span class="status-value" id="sidebarMode">AUDIO</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">STATUS</span>
+                        <span class="status-value" id="sidebarStatus">READY</span>
+                    </div>
+                </div>
+                <div class="status-row">
+                    <div class="status-item">
+                        <span class="status-label">API</span>
+                        <span class="status-value" id="sidebarAPI">●</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">CHUNKS</span>
+                        <span class="status-value" id="sidebarChunks">0</span>
+                    </div>
+                </div>
+                <button class="reset-btn" id="resetBtn">
+                    <span>🔄</span>
+                    <span>RESET</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Control Panel -->
+            <section class="control-panel">
+
+                <!-- Audio Panel with LEFT/RIGHT layout -->
+                <div class="panel-content" id="audioPanel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">
+                            <span>🎙️</span>
+                            <span>AUDIO RECORDING</span>
+                        </h2>
+                        <div class="lives">
+                            <span>❤️</span>
+                            <span>❤️</span>
+                            <span>❤️</span>
+                        </div>
+                    </div>
+
+                    <!-- Recording Indicator -->
+                    <div class="rec-indicator" id="recIndicator">
+                        <div class="rec-pulse"></div>
+                        <span class="rec-text">● RECORDING...</span>
+                    </div>
+
+                    <!-- Alert -->
+                    <div class="alert-message" id="audioAlert"></div>
+
+                    <!-- Audio Layout: Controls LEFT + Stats RIGHT -->
+                    <div class="control-layout">
+                        <!-- Controls LEFT -->
+                        <div class="controls-grid">
+                            <button class="control-btn" id="startRecordBtn">
+                                <span class="btn-icon">▶</span>
+                                <span class="btn-text">START</span>
+                            </button>
+
+                            <button class="control-btn" id="stopRecordBtn" disabled>
+                                <span class="btn-icon">■</span>
+                                <span class="btn-text">STOP</span>
+                            </button>
+
+                            <button class="control-btn" id="transcribeBtn" disabled>
+                                <span class="btn-icon">⚡</span>
+                                <span class="btn-text">PROCESS</span>
+                            </button>
+                        </div>
+
+                        <!-- Stats RIGHT -->
+                        <div class="stats-grid-vertical">
+                            <div class="stat-card">
+                                <span class="stat-icon">📊</span>
+                                <div>
+                                    <div class="stat-label">STATUS</div>
+                                    <div class="stat-value" id="audioStatusValue">READY</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-icon">💎</span>
+                                <div>
+                                    <div class="stat-label">CHUNKS</div>
+                                    <div class="stat-value" id="audioChunksValue">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF Panel with LEFT/RIGHT layout -->
+                <div class="panel-content" id="pdfPanel" style="display: none;">
+                    <div class="panel-header">
+                        <h2 class="panel-title">
+                            <span>📄</span>
+                            <span>PDF UPLOAD</span>
+                        </h2>
+                        <div class="lives">
+                            <span>❤️</span>
+                            <span>❤️</span>
+                            <span>❤️</span>
+                        </div>
+                    </div>
+
+                    <!-- Alert -->
+                    <div class="alert-message" id="pdfAlert"></div>
+
+                    <!-- PDF Layout: Upload LEFT + Stats RIGHT -->
+                    <div class="control-layout">
+                        <!-- Upload Box LEFT -->
+                        <div class="upload-box" id="uploadBox">
+                            <div class="upload-icon">?</div>
+                            <div class="upload-text">DROP PDF HERE</div>
+                            <div class="upload-subtext">or click to browse</div>
+                            <input type="file" id="pdfInput" accept=".pdf">
+                        </div>
+
+                        <!-- Stats RIGHT -->
+                        <div class="stats-grid-vertical">
+                            <div class="stat-card">
+                                <span class="stat-icon">📊</span>
+                                <div>
+                                    <div class="stat-label">STATUS</div>
+                                    <div class="stat-value" id="pdfStatusValue">NO FILE</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-icon">💎</span>
+                                <div>
+                                    <div class="stat-label">CHUNKS</div>
+                                    <div class="stat-value" id="pdfChunksValue">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Section -->
+            <section class="chat-section">
+                <div class="chat-header">
+                    <div class="chat-title">
+                        <span>💬</span>
+                        <span>AI COMPANION</span>
+                    </div>
+                    <div class="chat-status">
+                        <span class="status-dot"></span>
+                        <span>ONLINE</span>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-msg bot-msg">
+                        <div class="msg-avatar">🤖</div>
+                        <div class="msg-bubble">
+                            <div class="msg-name">AI COMPANION</div>
+                            <div class="msg-text">Hello! Select a mode and start your quest!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Type your message..."
+                        disabled
+                    >
+                    <button class="chat-send-btn" id="sendBtn" disabled>
+                        SEND
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

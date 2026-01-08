@@ -1,0 +1,948 @@
+/* ============================================
+   AI ARCADE DASHBOARD - ENHANCED DRAGON GAME
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+/* ========== BASE ========== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Press Start 2P', cursive;
+    background: #000000;
+    color: #ffffff;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ========== BACKGROUND ========== */
+.pixel-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        rgba(255, 0, 0, 0.015) 1px,
+        transparent 2px
+    ),
+    repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        rgba(255, 0, 0, 0.015) 1px,
+        transparent 2px
+    );
+    background-size: 20px 20px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ========== REALISTIC DRAGON GAME ========== */
+.dino-runner {
+    position: fixed;
+    top: 0;
+    left: 250px;
+    right: 0;
+    height: 150px;
+    background: linear-gradient(180deg, #0a0000 0%, #1a0000 50%, #000000 100%);
+    border-bottom: 4px solid #ff0000;
+    pointer-events: auto;
+    z-index: 100;
+    cursor: pointer;
+    display: none;
+    box-shadow: 0 8px 30px rgba(255, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+.dino-runner.active {
+    display: block;
+    animation: slideDown 0.5s ease;
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+}
+
+/* Game header */
+.dino-runner::before {
+    content: '🎮 DRAGON RUNNER | PRESS SPACE TO FLY! | SCORE: ';
+    position: absolute;
+    top: 12px;
+    left: 30px;
+    font-size: 0.65rem;
+    color: #ff0000;
+    text-shadow: 0 0 15px #ff0000;
+    animation: blink 2s infinite;
+    z-index: 3;
+}
+
+/* Animated background clouds */
+.dino-runner::after {
+    content: '☁️  ☁️  ☁️  ☁️  ☁️  ☁️  ☁️  ☁️';
+    position: absolute;
+    top: 25%;
+    left: 0;
+    width: 200%;
+    font-size: 2rem;
+    opacity: 0.15;
+    animation: cloudMove 15s linear infinite;
+    z-index: 0;
+}
+
+@keyframes cloudMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* Ground/floor line */
+.game-ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: repeating-linear-gradient(
+        90deg,
+        #ff0000 0px,
+        #ff0000 40px,
+        transparent 40px,
+        transparent 80px
+    );
+    opacity: 0.6;
+    animation: groundScroll 0.8s linear infinite;
+    z-index: 0;
+}
+
+@keyframes groundScroll {
+    from { background-position: 0 0; }
+    to { background-position: 80px 0; }
+}
+
+/* Dragon sprite - realistic flying animation */
+.dino {
+    position: absolute;
+    bottom: 15px;
+    left: 8%;
+    font-size: 5rem;
+    filter: drop-shadow(0 0 20px #ff0000) drop-shadow(0 0 40px rgba(255, 0, 0, 0.5));
+    z-index: 2;
+    animation: dragonFly 0.8s ease-in-out infinite;
+}
+
+@keyframes dragonFly {
+    0%, 100% { 
+        transform: translateY(0) rotate(-3deg);
+        filter: drop-shadow(0 5px 20px #ff0000) drop-shadow(0 0 40px rgba(255, 0, 0, 0.5));
+    }
+    50% { 
+        transform: translateY(-8px) rotate(3deg);
+        filter: drop-shadow(0 10px 25px #ff0000) drop-shadow(0 0 50px rgba(255, 0, 0, 0.6));
+    }
+}
+
+/* Obstacles - multiple types */
+.cactus {
+    position: absolute;
+    bottom: 10px;
+    font-size: 3.5rem;
+    z-index: 1;
+    filter: drop-shadow(0 0 12px #ff0000);
+    animation: obstacleMove 3s linear infinite;
+}
+
+.cactus-1 { 
+    right: -10%; 
+    animation-duration: 3s;
+}
+
+.cactus-2 { 
+    right: -35%; 
+    animation-duration: 4s;
+    font-size: 4rem;
+    animation-delay: -1.5s;
+}
+
+@keyframes obstacleMove {
+    from { 
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to { 
+        transform: translateX(calc(-100vw - 200px));
+        opacity: 0.8;
+    }
+}
+
+/* Particle effects */
+@keyframes fireParticle {
+    0% { 
+        opacity: 1; 
+        transform: translate(0, 0) scale(1);
+    }
+    100% { 
+        opacity: 0; 
+        transform: translate(-30px, -20px) scale(0.5);
+    }
+}
+
+/* Score display */
+.game-score {
+    position: absolute;
+    top: 12px;
+    right: 30px;
+    font-size: 1.2rem;
+    color: #ff0000;
+    text-shadow: 0 0 15px #ff0000;
+    font-weight: bold;
+    z-index: 3;
+}
+
+/* ========== DASHBOARD LAYOUT ========== */
+.dashboard {
+    display: flex;
+    height: 100vh;
+    position: relative;
+    z-index: 10;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+    width: 250px;
+    background: linear-gradient(180deg, #1a0000 0%, #000000 100%);
+    border-right: 4px solid #ff0000;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 20px rgba(255, 0, 0, 0.3);
+    z-index: 101;
+}
+
+/* Logo */
+.logo {
+    padding: 30px 20px;
+    text-align: center;
+    border-bottom: 3px solid #ff0000;
+}
+
+.logo-icon {
+    margin-bottom: 15px;
+}
+
+.pac-man {
+    font-size: 3rem;
+    color: #ff0000;
+    animation: pacMunch 0.8s steps(2) infinite;
+    display: inline-block;
+    text-shadow: 0 0 20px #ff0000;
+}
+
+@keyframes pacMunch {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(0.7); }
+}
+
+.logo-text {
+    font-size: 1rem;
+    color: #ff0000;
+    letter-spacing: 2px;
+}
+
+/* Navigation */
+.nav-menu {
+    padding: 20px 10px;
+    flex: 1;
+}
+
+.nav-btn {
+    width: 100%;
+    background: #0a0a0a;
+    border: 3px solid #333333;
+    border-radius: 8px;
+    padding: 20px 15px;
+    margin-bottom: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    position: relative;
+    font-family: 'Press Start 2P', cursive;
+    color: #ffffff;
+    font-size: 0.8rem;
+}
+
+.nav-btn:hover {
+    border-color: #ff0000;
+    background: #1a0000;
+    transform: translateX(5px);
+}
+
+.nav-btn.active {
+    border-color: #ff0000;
+    background: #2a0000;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+.nav-btn.active::before {
+    content: '►';
+    position: absolute;
+    left: -15px;
+    color: #ff0000;
+    animation: arrowBlink 1s infinite;
+}
+
+@keyframes arrowBlink {
+    0%, 50%, 100% { opacity: 1; }
+    25%, 75% { opacity: 0; }
+}
+
+.nav-icon {
+    font-size: 1.8rem;
+}
+
+.nav-label {
+    flex: 1;
+}
+
+.nav-indicator {
+    width: 10px;
+    height: 10px;
+    background: #333333;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.nav-btn.active .nav-indicator {
+    background: #ff0000;
+    box-shadow: 0 0 10px #ff0000;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Power-ups */
+.power-ups {
+    display: flex;
+    justify-content: space-around;
+    margin: 0 10px 20px;
+    padding: 15px;
+    background: #0a0a0a;
+    border: 2px solid #333333;
+    border-radius: 8px;
+}
+
+.power-item {
+    font-size: 1.5rem;
+    animation: itemFloat 2s ease-in-out infinite;
+}
+
+.power-item:nth-child(2) { animation-delay: 0.3s; }
+.power-item:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes itemFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Status Panel */
+.status-panel {
+    background: #0a0a0a;
+    border-top: 3px solid #ff0000;
+    padding: 20px;
+}
+
+.status-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.status-item {
+    background: #000000;
+    border: 2px solid #333333;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+}
+
+.status-label {
+    display: block;
+    font-size: 0.6rem;
+    color: #666666;
+    margin-bottom: 5px;
+}
+
+.status-value {
+    display: block;
+    font-size: 0.8rem;
+    color: #ff0000;
+    text-shadow: 0 0 10px #ff0000;
+}
+
+.reset-btn {
+    width: 100%;
+    padding: 15px;
+    background: #0a0a0a;
+    border: 3px solid #ff0000;
+    border-radius: 8px;
+    color: #ff0000;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.reset-btn:hover {
+    background: #1a0000;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+/* ========== MAIN CONTENT ========== */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #000000;
+    overflow: hidden;
+}
+
+/* ========== CONTROL PANEL - NO SCROLL, COMPACT ========== */
+.control-panel {
+    height: 28vh;
+    min-height: 280px;
+    padding: 15px 25px;
+    overflow: hidden; /* NO SCROLL */
+    border-bottom: 3px solid #ff0000;
+}
+
+.panel-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.panel-title {
+    font-size: 1rem;
+    color: #ff0000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lives {
+    display: flex;
+    gap: 5px;
+}
+
+.lives span {
+    font-size: 1rem;
+    animation: heartBeat 1.5s ease-in-out infinite;
+}
+
+.lives span:nth-child(2) { animation-delay: 0.2s; }
+.lives span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Recording Indicator - compact */
+.rec-indicator {
+    background: linear-gradient(135deg, #2a0000 0%, #1a0000 100%);
+    border: 2px solid #ff0000;
+    border-radius: 6px;
+    padding: 8px;
+    margin-bottom: 10px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.rec-indicator.active {
+    display: flex;
+}
+
+.rec-pulse {
+    width: 12px;
+    height: 12px;
+    background: #ff0000;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #ff0000;
+    animation: recPulse 1s infinite;
+}
+
+@keyframes recPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.5; }
+}
+
+.rec-text {
+    font-size: 0.7rem;
+    color: #ff0000;
+}
+
+/* Alert Message - compact */
+.alert-message {
+    background: #0a0a0a;
+    border: 2px solid #ff0000;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    color: #ff0000;
+    font-size: 0.65rem;
+    display: none;
+    line-height: 1.4;
+    flex-shrink: 0;
+}
+
+.alert-message.show {
+    display: block;
+}
+
+/* ========== UNIFIED CONTROL LAYOUT FOR BOTH AUDIO & PDF ========== */
+.control-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 15px;
+    flex: 1;
+}
+
+/* LEFT SIDE - Controls/Upload */
+.control-layout .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    height: 100%;
+    margin-bottom: 0;
+}
+
+.control-layout .upload-box {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 0;
+    background: linear-gradient(180deg, #1a0a00 0%, #0a0500 100%);
+    border: 3px solid #ff0000;
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.control-layout .upload-box:hover {
+    box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
+}
+
+/* RIGHT SIDE - Stats (vertical stack) */
+.stats-grid-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stats-grid-vertical .stat-card {
+    background: #0a0a0a;
+    border: 2px solid #333333;
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+/* Control buttons - updated for unified layout */
+.control-btn {
+    background: linear-gradient(180deg, #1a0000 0%, #0a0a0a 100%);
+    border: 3px solid #ff0000;
+    border-radius: 6px;
+    padding: 10px 8px;
+    color: #ff0000;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 0 0 #660000;
+}
+
+.control-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 0 #660000, 0 5px 15px rgba(255, 0, 0, 0.5);
+}
+
+.control-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 0 #660000;
+}
+
+.control-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.btn-icon {
+    font-size: 1.3rem;
+}
+
+.btn-text {
+    font-size: 0.55rem;
+}
+
+/* Stats Grid - compact (for backward compatibility) */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.stat-card {
+    background: #0a0a0a;
+    border: 2px solid #333333;
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-icon {
+    font-size: 1.5rem;
+}
+
+.stat-label {
+    font-size: 0.55rem;
+    color: #666666;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 0.85rem;
+    color: #ff0000;
+    text-shadow: 0 0 10px #ff0000;
+}
+
+/* Upload Box styles */
+.upload-icon {
+    font-size: 3rem;
+    color: #ff0000;
+    text-shadow: 0 0 25px #ff0000;
+    margin-bottom: 10px;
+    animation: questionBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes questionBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.upload-text {
+    font-size: 0.75rem;
+    color: #ff0000;
+    margin-bottom: 6px;
+}
+
+.upload-subtext {
+    font-size: 0.6rem;
+    color: #666666;
+}
+
+#pdfInput {
+    display: none;
+}
+
+/* Responsive - stack on mobile */
+@media (max-width: 768px) {
+    .control-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .control-layout .upload-box {
+        height: auto;
+        min-height: 150px;
+    }
+}
+
+/* ========== CHAT SECTION ========== */
+.chat-section {
+    flex: 1;
+    background: linear-gradient(180deg, #0a0a0a 0%, #1a0000 100%);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chat-header {
+    background: #000000;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #333333;
+    flex-shrink: 0;
+}
+
+.chat-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #ff0000;
+}
+
+.chat-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    color: #666666;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #ff0000;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px 30px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+}
+
+.chat-msg {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    animation: msgSlide 0.3s ease;
+}
+
+@keyframes msgSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-avatar {
+    width: 45px;
+    height: 45px;
+    background: #0a0a0a;
+    border: 2px solid #ff0000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+}
+
+.user-msg .msg-avatar {
+    border-color: #666666;
+    box-shadow: none;
+}
+
+.msg-bubble {
+    flex: 1;
+    background: #0a0a0a;
+    border: 2px solid #333333;
+    border-radius: 12px;
+    padding: 15px 20px;
+    max-width: calc(100% - 60px);
+    word-wrap: break-word;
+}
+
+.bot-msg .msg-bubble {
+    border-color: #ff0000;
+}
+
+.msg-name {
+    font-size: 0.7rem;
+    color: #ff0000;
+    margin-bottom: 10px;
+}
+
+.user-msg .msg-name {
+    color: #666666;
+}
+
+.msg-text {
+    font-size: 0.85rem;
+    color: #ffffff;
+    line-height: 1.6;
+    word-break: break-word;
+}
+
+.chat-input-area {
+    background: #000000;
+    padding: 20px 30px;
+    display: flex;
+    gap: 15px;
+    border-top: 2px solid #333333;
+    flex-shrink: 0;
+}
+
+.chat-input {
+    flex: 1;
+    background: #0a0a0a;
+    border: 2px solid #333333;
+    border-radius: 8px;
+    padding: 15px 20px;
+    color: #ffffff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.8rem;
+}
+
+.chat-input:focus {
+    outline: none;
+    border-color: #ff0000;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+}
+
+.chat-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chat-send-btn {
+    background: linear-gradient(180deg, #2a0000 0%, #1a0000 100%);
+    border: 3px solid #ff0000;
+    border-radius: 8px;
+    padding: 15px 30px;
+    color: #ff0000;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 0 0 #660000;
+    white-space: nowrap;
+}
+
+.chat-send-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 0 #660000, 0 6px 20px rgba(255, 0, 0, 0.5);
+}
+
+.chat-send-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 0 #660000;
+}
+
+.chat-send-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0a0a0a;
+    border: 1px solid #333333;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ff0000;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #ff3333;
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes blink {
+    0%, 50%, 100% { opacity: 1; }
+    25%, 75% { opacity: 0.3; }
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 968px) {
+    .dino-runner {
+        left: 0;
+        height: 120px;
+    }
+
+    .dino {
+        font-size: 4rem;
+    }
+
+    .cactus {
+        font-size: 2.5rem;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 4px solid #ff0000;
+    }
+
+    .nav-menu {
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .nav-btn {
+        flex: 1;
+        padding: 15px 10px;
+    }
+
+    .nav-label {
+        display: none;
+    }
+
+    .control-panel {
+        height: auto;
+        min-height: auto;
+        max-height: 40vh;
+        overflow-y: auto;
+    }
+
+    body {
+        font-size: 10px;
+    }
+}

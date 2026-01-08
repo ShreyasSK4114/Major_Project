@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 AI Chatbot System | Retro Arcade</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="stars"></div>
+    <div class="pixel-grid"></div>
+
+    <!-- Floating Game Elements -->
+    <div class="game-floaters">
+        <div class="floater floater-1">👾</div>
+        <div class="floater floater-2">🍄</div>
+        <div class="floater floater-3">⭐</div>
+        <div class="floater floater-4">🎮</div>
+    </div>
+
+    <div class="container">
+        <!-- Retro Arcade Header -->
+        <header class="arcade-header">
+            <div class="arcade-border"></div>
+            <div class="game-title">
+                <div class="title-row">
+                    <span class="pac-man">ᗧ</span>
+                    <span class="main-title">AI CHATBOT</span>
+                    <span class="pac-dot">•••</span>
+                </div>
+                <div class="subtitle">INSERT COIN TO CONTINUE</div>
+            </div>
+            <div class="score-display">
+                <div class="score-item">
+                    <span class="label">1UP</span>
+                    <span class="value" id="scoreMode">00000</span>
+                </div>
+                <div class="score-item">
+                    <span class="label">HIGH</span>
+                    <span class="value" id="scoreAPI">00000</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Level Select (Mode Selection) -->
+        <div class="level-select">
+            <h2 class="level-title">
+                <span class="arrow">►</span> SELECT LEVEL <span class="arrow">◄</span>
+            </h2>
+            <div class="level-grid">
+                <!-- Audio Level -->
+                <div class="level-card" id="audioModeBtn">
+                    <div class="level-header">
+                        <span class="level-number">LEVEL 1</span>
+                        <span class="level-stars">★★★</span>
+                    </div>
+                    <div class="level-icon-container">
+                        <div class="pixel-icon audio-icon">
+                            <div class="icon-pixel">🎙️</div>
+                        </div>
+                    </div>
+                    <div class="level-name">AUDIO QUEST</div>
+                    <div class="level-desc">Record & transcribe system audio</div>
+                    <div class="level-status">
+                        <span class="status-light"></span>
+                        <span class="status-text">READY</span>
+                    </div>
+                </div>
+
+                <!-- PDF Level -->
+                <div class="level-card" id="pdfModeBtn">
+                    <div class="level-header">
+                        <span class="level-number">LEVEL 2</span>
+                        <span class="level-stars">★★★</span>
+                    </div>
+                    <div class="level-icon-container">
+                        <div class="pixel-icon pdf-icon">
+                            <div class="icon-pixel">📄</div>
+                        </div>
+                    </div>
+                    <div class="level-name">PDF ADVENTURE</div>
+                    <div class="level-desc">Upload & analyze documents</div>
+                    <div class="level-status">
+                        <span class="status-light"></span>
+                        <span class="status-text">READY</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen (Control Panels) -->
+        <div class="game-screen">
+            <!-- Audio Game Screen -->
+            <div class="screen-panel" id="audioPanel" style="display: none;">
+                <div class="screen-header">
+                    <div class="header-left">
+                        <span class="screen-icon">🎙️</span>
+                        <span class="screen-title">AUDIO MISSION</span>
+                    </div>
+                    <div class="lives">
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                    </div>
+                </div>
+
+                <div class="rec-alert" id="recordingAlert">
+                    <div class="alert-icon blink-fast">🔴</div>
+                    <div class="alert-text">RECORDING IN PROGRESS...</div>
+                </div>
+
+                <div class="game-message" id="audioMessage"></div>
+
+                <div class="game-controls">
+                    <button class="arcade-btn btn-green" id="startRecordBtn">
+                        <span class="btn-icon">▶</span>
+                        <span class="btn-label">START</span>
+                    </button>
+                    <button class="arcade-btn btn-red" id="stopRecordBtn" disabled>
+                        <span class="btn-icon">■</span>
+                        <span class="btn-label">STOP</span>
+                    </button>
+                    <button class="arcade-btn btn-yellow" id="transcribeBtn" disabled>
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-label">PROCESS</span>
+                    </button>
+                </div>
+
+                <div class="stats-display">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <div class="stat-label">STATUS</div>
+                            <div class="stat-value" id="audioStatus">READY</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💎</div>
+                        <div class="stat-info">
+                            <div class="stat-label">CHUNKS</div>
+                            <div class="stat-value" id="audioChunks">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF Game Screen -->
+            <div class="screen-panel" id="pdfPanel" style="display: none;">
+                <div class="screen-header">
+                    <div class="header-left">
+                        <span class="screen-icon">📄</span>
+                        <span class="screen-title">PDF ADVENTURE</span>
+                    </div>
+                    <div class="lives">
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                    </div>
+                </div>
+
+                <div class="game-message" id="pdfMessage"></div>
+
+                <div class="item-box" id="uploadBox">
+                    <div class="item-box-header">ITEM BOX</div>
+                    <div class="mystery-block">
+                        <div class="block-content">
+                            <div class="block-icon">?</div>
+                            <div class="block-text">DROP PDF HERE</div>
+                            <div class="block-subtext">or click to select</div>
+                        </div>
+                    </div>
+                    <input type="file" id="pdfInput" accept=".pdf">
+                </div>
+
+                <div class="stats-display">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <div class="stat-label">STATUS</div>
+                            <div class="stat-value" id="pdfStatus">NO FILE</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💎</div>
+                        <div class="stat-info">
+                            <div class="stat-label">CHUNKS</div>
+                            <div class="stat-value" id="pdfChunks">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Screen -->
+            <div class="screen-panel" id="infoPanel">
+                <div class="screen-header">
+                    <div class="header-left">
+                        <span class="screen-icon">ℹ️</span>
+                        <span class="screen-title">SYSTEM INFO</span>
+                    </div>
+                    <div class="lives">
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                    </div>
+                </div>
+
+                <div class="info-display">
+                    <div class="info-message">
+                        <div class="message-icon">🎮</div>
+                        <div class="message-text">SELECT A LEVEL TO START!</div>
+                    </div>
+
+                    <div class="info-stats">
+                        <div class="info-row">
+                            <span class="info-label">⚡ CURRENT LEVEL:</span>
+                            <span class="info-value" id="currentMode">NONE</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">🔌 API STATUS:</span>
+                            <span class="info-value" id="apiStatus">LOADING...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="arcade-btn btn-blue" id="resetBtn">
+                    <span class="btn-icon">🔄</span>
+                    <span class="btn-label">RESET GAME</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Screen (Dialog Box Style) -->
+        <div class="dialog-screen">
+            <div class="dialog-header">
+                <span class="dialog-icon">💬</span>
+                <span class="dialog-title">AI COMPANION</span>
+                <div class="dialog-indicator blink-slow">▼</div>
+            </div>
+
+            <div class="dialog-box" id="chatMessages">
+                <div class="dialog-message bot-dialog">
+                    <div class="dialog-avatar">
+                        <div class="avatar-sprite bot-sprite">🤖</div>
+                    </div>
+                    <div class="dialog-bubble">
+                        <div class="bubble-name">AI COMPANION</div>
+                        <div class="bubble-text">Hello, Player! Select a level and begin your quest!</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-input-area">
+                <div class="input-box">
+                    <input 
+                        type="text" 
+                        class="dialog-input" 
+                        id="chatInput" 
+                        placeholder="Type your message..."
+                        disabled
+                    >
+                </div>
+                <button class="dialog-send-btn" id="sendBtn" disabled>
+                    <span>A</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Retro Footer -->
+        <footer class="arcade-footer">
+            <div class="footer-content">
+                <span class="coin blink-slow">🪙</span>
+                <span class="footer-text">CREDITS: UNLIMITED</span>
+                <span class="coin blink-slow">🪙</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
